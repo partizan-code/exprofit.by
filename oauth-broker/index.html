@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="ExProfit OAuth Broker: подключение Google-аккаунта по приглашению, защищённое хранение OAuth credentials и выдача access tokens для автоматизации Google Drive.">
+<meta name="description" content="ExProfit OAuth Broker — безопасное подключение Google-аккаунтов и предоставление доступа к Google Drive для согласованной бизнес-автоматизации.">
 <meta name="referrer" content="no-referrer">
-<meta property="og:title" content="ExProfit OAuth Broker — подключение Google Drive">
-<meta property="og:description" content="ExProfit OAuth Broker: подключение Google-аккаунта по приглашению, защищённое хранение OAuth credentials и выдача access tokens для автоматизации Google Drive.">
+<meta property="og:title" content="ExProfit OAuth Broker">
+<meta property="og:description" content="ExProfit OAuth Broker — безопасное подключение Google-аккаунтов и предоставление доступа к Google Drive для согласованной бизнес-автоматизации.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://exprofit.by/oauth-broker/">
 <meta property="og:site_name" content="ExProfit">
 <meta property="og:locale" content="ru_RU">
 <link rel="canonical" href="https://exprofit.by/oauth-broker/">
-<title>ExProfit OAuth Broker — подключение Google Drive</title>
+<title>ExProfit OAuth Broker</title>
 <link rel="stylesheet" href="../exprofit.css?v=20261126-about-center-align-v2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23245cce'/%3E%3Cpath d='M9 8h14v4H13v3h9v4h-9v5H9z' fill='white'/%3E%3C/svg%3E">
 </head>
@@ -33,22 +33,46 @@
 <p class="eyebrow">ExProfit · Google OAuth</p>
 <h1 id="hero-title">ExProfit OAuth Broker</h1>
 <div class="hero-bottom">
-<p class="hero-copy">Одно подключение Google-аккаунта для согласованной автоматизации Google Drive.</p>
+<p class="hero-copy">Безопасное подключение Google Drive для бизнес-автоматизации</p>
+<div class="actions">
+<a class="button" href="https://exprofit.by/privacy/">Privacy Policy</a>
+<a class="button" href="https://exprofit.by/terms/">Terms of Service</a>
+</div>
 <p class="status">Оператор — Андрей Коробейников, физическое лицо, Республика Беларусь. Контакт: <a href="mailto:andreykorobey@gmail.com">andreykorobey@gmail.com</a>.</p>
 </div>
 </section>
 <section class="section" id="purpose" aria-labelledby="purpose-title">
 <div class="wrap">
-<div class="section-heading"><h2 id="purpose-title">Зачем нужен Broker</h2></div>
-<p>ExProfit OAuth Broker — самостоятельный сервис, который связывает Google-аккаунт заказчика с разрешёнными прикладными приложениями. Он позволяет выполнять согласованные операции без передачи пароля Google и без повторного входа при каждом запуске автоматизации.</p>
-<p class="project-copy">Заказчик однократно проходит авторизацию в Google по приглашению оператора. Broker сохраняет OAuth credentials, а прикладной сервис запрашивает краткосрочный Google access token для конкретного подключения. При необходимости Broker обновляет access token через refresh token. Если Google отозвал доступ или срок разрешения истёк, потребуется повторное подключение.</p>
-<p class="project-copy">Первый реализованный прикладной сценарий — создание папки и загрузка небольших файлов на Google Drive. В демонстрационном клиенте поддерживаются файлы до 5 000 000 байт. Запуск по расписанию организуется в прикладном приложении: Broker сам не является планировщиком загрузок.</p>
-<p class="status">ExProfit OAuth Broker не является продуктом Google и не одобрен Google.</p>
+<div class="section-heading"><h2 id="purpose-title">О приложении</h2></div>
+<p>ExProfit OAuth Broker — сервис централизованной авторизации Google для независимых прикладных приложений ExProfit.</p>
+<p class="project-copy">Сервис позволяет пользователю один раз подключить свой Google-аккаунт и предоставить разрешения для согласованной автоматизации Google Drive.</p>
+<p class="project-copy">После успешной авторизации Broker безопасно хранит OAuth credentials и предоставляет разрешённым приложениям краткосрочные Google access tokens через защищённый API.</p>
+<p class="project-copy">Прикладные приложения могут использовать полученный доступ для создания папок, загрузки файлов и других согласованных операций с Google Drive в пределах предоставленных разрешений.</p>
+<p class="project-copy">Пользователю не требуется передавать пароль Google оператору или прикладному приложению.</p>
+<p class="project-copy">Broker самостоятельно управляет OAuth credentials и обновлением access tokens через Google, когда это допускается настройками и состоянием подключения.</p>
+<p class="project-copy">ExProfit OAuth Broker не является облачным хранилищем файлов, самостоятельным Google Drive-клиентом или продуктом Google.</p>
+</div>
+</section>
+<section class="section" id="usage" aria-labelledby="usage-title">
+<div class="wrap">
+<div class="section-heading"><h2 id="usage-title">Для чего используется приложение</h2></div>
+<p>ExProfit OAuth Broker предназначен для подключения Google-аккаунтов к независимым приложениям автоматизации, которые выполняют согласованные пользователем операции с Google Drive.</p>
+<p class="project-copy">Типовые операции:</p>
+<ul class="project-copy" role="list">
+<li>создание папок;</li>
+<li>загрузка файлов;</li>
+<li>работа с файлами, созданными приложением или предоставленными ему пользователем;</li>
+<li>автоматизированная передача файлов и отчётов в Google Drive.</li>
+</ul>
 </div>
 </section>
 <section class="section" id="permissions" aria-labelledby="permissions-title">
 <div class="wrap">
 <div class="section-heading"><h2 id="permissions-title">Какие разрешения нужны</h2></div>
+<h3>Ограничения доступа</h3>
+<p class="project-copy">Приложение использует разрешение Google Drive <code>drive.file</code>.</p>
+<p class="project-copy">Это разрешение не предоставляет автоматический доступ ко всему Google Drive пользователя.</p>
+<p class="project-copy">Доступ ограничен файлами, созданными приложением или предоставленными ему пользователем в рамках возможностей Google API.</p>
 <div class="services">
 <article class="service"><h3>Идентификация аккаунта</h3><p><code>openid</code> позволяет проверить Google subject ID — постоянный идентификатор аккаунта. Разрешение <code>email</code> позволяет получить подтверждённый email и сравнить его с адресом в приглашении. Пароль Google вводится только на стороне Google.</p></article>
 <article class="service"><h3>Работа с отдельными файлами</h3><p><code>drive.file</code> позволяет создавать файлы и работать с файлами, созданными приложением или предоставленными ему пользователем. Это не полный доступ ко всему Google Drive и не автоматический доступ ко всем существующим папкам.</p></article>
@@ -68,8 +92,6 @@
 <li><h3>Согласие в Google</h3><p>Заказчик открывает приглашение, проверяет назначение и разрешения, затем входит в нужный Google-аккаунт и подтверждает доступ. Broker проверяет совпадение аккаунта с приглашением.</p></li>
 <li><h3>Работа приложения</h3><p>Разрешённое приложение получает access token по защищённому API. Обновление токена выполняет Broker; refresh token и OAuth client secret приложению не выдаются.</p></li>
 </ol>
-<p class="project-copy">Privacy Notice реализован в коде <code>oauth-broker</code>: в этой версии уведомление расположено перед формой подключения Google. Эта версия ещё не развёрнута на production. Уведомление описывает данные Google, разрешения, хранение credentials, доступ приложений и отзыв разрешений; содержит ссылки на страницу приложения и <a href="../privacy/">Privacy Policy</a>.</p>
-<p class="stack">Commit Privacy Notice: <code>d84409af413225c1941f58998e41dd0a7717bd12</code>.</p>
 </div>
 </section>
 <section class="section" id="data" aria-labelledby="data-title">
@@ -81,6 +103,25 @@
 <a class="button" href="../privacy/">Privacy Policy</a>
 <a class="button" href="../terms/">Terms of Service</a>
 </div>
+</div>
+</section>
+<section class="section" id="acceptable-use" aria-labelledby="acceptable-use-title">
+<div class="wrap">
+<div class="section-heading"><h2 id="acceptable-use-title">Допустимое использование и ограничения</h2></div>
+<p>ExProfit OAuth Broker предназначен для технической интеграции Google Drive с независимыми приложениями автоматизации бизнеса.</p>
+<p class="project-copy">Google User Data используются только для предоставления функций, связанных с авторизацией Google и согласованной работой с файлами Google Drive.</p>
+<p class="project-copy">Сервис не предназначен для:</p>
+<ul class="project-copy" role="list">
+<li>создания, распространения или обработки несанкционированных интимных изображений;</li>
+<li>создания сексуального контента с использованием персональных данных без согласия соответствующих лиц;</li>
+<li>обмана пользователей или получения доступа к чужим аккаунтам;</li>
+<li>наблюдения за людьми или скрытого сбора их персональных данных;</li>
+<li>продажи Google User Data;</li>
+<li>рекламного профилирования и формирования рекламных аудиторий;</li>
+<li>обучения моделей искусственного интеллекта на Google User Data.</li>
+</ul>
+<p class="project-copy">Приложение не предоставляет функций генерации или редактирования изображений и не использует Google Drive API для создания AI-generated intimate imagery.</p>
+<p class="project-copy">Все операции с Google Drive выполняются только в пределах разрешений, предоставленных пользователем.</p>
 </div>
 </section>
 <section class="section" id="contact" aria-labelledby="contact-title">

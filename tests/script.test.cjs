@@ -8,8 +8,8 @@ const source = fs.readFileSync(path.join(__dirname, '../script.js'), 'utf8');
 const brokerPages = [
     {
         "slug": "oauth-broker",
-        "title": "ExProfit OAuth Broker — подключение Google Drive",
-        "description": "ExProfit OAuth Broker: подключение Google-аккаунта по приглашению, защищённое хранение OAuth credentials и выдача access tokens для автоматизации Google Drive."
+        "title": "ExProfit OAuth Broker",
+        "description": "ExProfit OAuth Broker — безопасное подключение Google-аккаунтов и предоставление доступа к Google Drive для согласованной бизнес-автоматизации."
     },
     {
         "slug": "privacy",
@@ -113,6 +113,7 @@ test('OAuth information pages do not load scripts, trackers or remote resources'
     for (const { slug } of brokerPages) {
         const html = readPage(slug);
         assert.doesNotMatch(html, /<(?:script|iframe|object|embed|form|img)\b/i);
+        assert.doesNotMatch(html, /http-equiv\s*=\s*["']?refresh\b/i);
         assert.doesNotMatch(html, /\bon\w+\s*=/i);
         assert.doesNotMatch(html, /(?:mc\.yandex\.ru|script\.google(?:usercontent)?\.com|sendUTMToTelegram|<style\b|@import)/i);
         assert.doesNotMatch(html, /rel="(?:preconnect|dns-prefetch|prefetch|prerender|modulepreload)"/i);
@@ -125,26 +126,40 @@ test('OAuth information pages do not load scripts, trackers or remote resources'
     }
 });
 
-test('public policies disclose Limited Use, metadata sharing, deletion limits and pending Notice deployment', () => {
+test('public policies disclose Google data use, metadata sharing and deletion limits without stale Notice status', () => {
     const privacy = readPage('privacy');
-    assert.match(privacy, /Использование информации, полученной через Google Workspace API, соответствует Google API Services User Data Policy, включая требования Limited Use\./);
+    assert.match(privacy, /id="limited-use"/);
     assert.match(privacy, /https:\/\/developers\.google\.com\/terms\/api-services-user-data-policy/);
-    for (const text of ['Google subject ID', 'refresh token', 'access token', 'Cloudflare Tunnel', 'Google Apps Script', 'Webvisor', 'clickmap', 'AI-моделей', 'автоматического интерфейса полного удаления нет']) {
+    for (const text of ['Google subject ID', 'refresh token', 'access token', 'Cloudflare Tunnel', 'Google Apps Script', 'Webvisor', 'clickmap', 'Fernet', 'mTLS', 'Access JWT', 'Полные секреты API keys не сохраняются в открытом виде', 'явное согласие пользователя на конкретный просмотр', 'Полностью автоматического интерфейса удаления всех данных нет']) {
         assert.ok(privacy.includes(text), `missing disclosure: ${text}`);
     }
     assert.match(privacy, /Отдельные разрешённые методы API также возвращают email/);
-    assert.match(privacy, /не проксирует содержимое загружаемых файлов/);
-    assert.match(readPage('oauth-broker'), /не является продуктом Google и не одобрен Google/);
-    const broker = readPage('oauth-broker');
-    assert.match(broker, /commit Privacy Notice: <code>d84409af413225c1941f58998e41dd0a7717bd12<\/code>/i);
-    assert.match(broker, /уведомление расположено перед формой подключения Google/);
+    assert.match(privacy, /не проксирует содержимое файлов через собственный API/);
     for (const slug of ['oauth-broker', 'privacy']) {
         const html = readPage(slug);
-        assert.match(html, /Privacy Notice реализован в коде/);
-        assert.match(html, /[Ээ]та версия ещё не развёрнута на production/);
+        assert.doesNotMatch(html, /ещё не развёрнута|Commit Privacy Notice|d84409a/i);
     }
-    assert.ok(privacy.includes('href="../oauth-broker/#connection"'));
     assert.match(readPage('terms'), /Редакция: <time datetime="2026-11-30">/);
+});
+
+test('Broker explains its purpose and file access limits, with visible legal links and consistent use restrictions', () => {
+    const broker = readPage('oauth-broker');
+    assert.match(broker, /<h1[^>]*>ExProfit OAuth Broker<\/h1>/);
+    assert.match(broker, /Безопасное подключение Google Drive для бизнес-автоматизации/);
+    assert.match(broker, /не предоставляет автоматический доступ ко всему Google Drive пользователя/);
+    assert.match(broker, /не является облачным хранилищем файлов, самостоятельным Google Drive-клиентом или продуктом Google/);
+    assert.match(broker, /не предоставляет функций генерации или редактирования изображений/);
+    const hero = broker.match(/<section class="hero wrap"[\s\S]*?<\/section>/)[0];
+    assert.ok(hero.includes('href="https://exprofit.by/privacy/">Privacy Policy</a>'));
+    assert.ok(hero.includes('href="https://exprofit.by/terms/">Terms of Service</a>'));
+    for (const { slug } of brokerPages) {
+        const html = readPage(slug);
+        assert.doesNotMatch(html, /Exprofit OAuth Broker|Google Drive Demo/);
+        assert.match(html, /обучения моделей искусственного интеллекта/);
+        assert.match(html, /рекламных аудиторий/);
+    }
+    assert.match(readPage('terms'), /создания или распространения несанкционированных интимных изображений/);
+    assert.match(readPage('terms'), /Эти ограничения распространяются на прикладные приложения, использующие ExProfit OAuth Broker/);
 });
 
 test('retention and cross-border disclosures preserve the implementation limits', () => {
