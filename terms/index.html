@@ -49,29 +49,28 @@
 <div class="wrap">
 <div class="section-heading"><h2 id="connect-title">Подключение аккаунта</h2></div>
 <p>Согласуйте назначение интеграции, приложение, Google-аккаунт и разрешения с оператором. Откройте одноразовое приглашение, проверьте назначение и scopes, затем подтвердите доступ на стороне Google. Используйте аккаунт и данные, которыми вправе распоряжаться; для организационного аккаунта получите необходимые разрешения администратора. Пароль Google оператору не передаётся.</p>
-<p class="project-copy">Обработка данных описана в <a href="../privacy/">Privacy Policy</a>, разрешения — на <a href="../oauth-broker/#permissions">странице приложения</a>. Privacy Notice реализован в коде Broker и размещён перед формой приглашения для подключения Google-аккаунта. Развёртывание этой версии на production-сервере ожидается. Эти Terms не являются отдельным согласием на обработку данных; при отказе от необходимой обработки подключение недоступно.</p>
+<p class="project-copy">Обработка данных описана в <a href="../privacy/">Privacy Policy</a>, разрешения — на <a href="../oauth-broker/#permissions">странице приложения</a>. Эти Terms не заменяют согласие на обработку данных, необходимое для подключения.</p>
 </div>
 </section>
 <section class="section" id="rules" aria-labelledby="rules-title">
 <div class="wrap">
 <div class="section-heading"><h2 id="rules-title">Правила использования и безопасность</h2></div>
 <p>Используйте сервис только для согласованных задач в пределах предоставленных прав. Не получайте чужие токены, не обходите контроль доступа и не передавайте доступ неразрешённым приложениям. Не используйте Google user data для рекламы, продажи, обучения AI-моделей или несогласованных целей.</p>
-<p class="project-copy">Не публикуйте invitation URL, API keys, Cloudflare Service Token и клиентские credentials. Храните их в защищённой конфигурации. При подозрении на утечку прекратите использование затронутых credentials и сообщите оператору.</p>
-<p class="project-copy">Приложение получает access token и разрешённые метаданные, но не refresh token или OAuth client secret. Разрешение <code>drive.file</code> не открывает весь Drive. API key ограничивает выдачу токена Broker, но не сужает права уже выданного Google-токена.</p>
+<p class="project-copy">Не передавайте посторонним и не публикуйте invitation URL, API keys, Cloudflare Service Token и клиентские credentials. Храните их в защищённой конфигурации. При подозрении на утечку прекратите использование затронутых credentials и сообщите оператору.</p>
 </div>
 </section>
 <section class="section" id="availability" aria-labelledby="availability-title">
 <div class="wrap">
 <div class="section-heading"><h2 id="availability-title">Сторонние платформы и доступность</h2></div>
 <p>Работа зависит от Google OAuth, Google Drive API, Cloudflare Tunnel и Access, их правил, квот и доступности. Сбои, отзыв токена или ограничения администратора могут потребовать повторного подключения. Контроль результатов и повторов операций относится к прикладной интеграции.</p>
-<p class="project-copy">Объём работ, стоимость, поддержка и эксплуатационные обязательства согласовываются отдельно. Действуют правила сторонних платформ: <a href="https://policies.google.com/terms" rel="noreferrer">Google Terms of Service</a> и <a href="https://www.cloudflare.com/terms/" rel="noreferrer">Cloudflare Terms</a>.</p>
+<p class="project-copy">Действуют правила сторонних платформ: <a href="https://policies.google.com/terms" rel="noreferrer">Google Terms of Service</a> и <a href="https://www.cloudflare.com/terms/" rel="noreferrer">Cloudflare Terms</a>.</p>
 </div>
 </section>
 <section class="section" id="stop" aria-labelledby="stop-title">
 <div class="wrap">
 <div class="section-heading"><h2 id="stop-title">Прекращение использования</h2></div>
 <p>Остановите автоматизацию, попросите оператора отключить подключение и отзовите разрешения в <a href="https://myaccount.google.com/connections" rel="noreferrer">настройках связей Google-аккаунта</a>. Отзыв разрешений общего OAuth-приложения может затронуть другие связанные подключения. Блокировка в Broker не аннулирует автоматически ранее выданные Google access tokens.</p>
-<p class="project-copy">Для отключения или удаления данных напишите на <a href="mailto:andreykorobey@gmail.com">andreykorobey@gmail.com</a>. Отзыв доступа не удаляет автоматически записи Broker, данные клиента или файлы Drive. Границы удаления и резервных копий описаны в <a href="../privacy/#retention">Privacy Policy</a>, порядок обращений — в <a href="../privacy/#rights">разделе о правах</a>.</p>
+<p class="project-copy">Для отключения или удаления данных напишите на <a href="mailto:andreykorobey@gmail.com">andreykorobey@gmail.com</a>. Запрос обрабатывается вручную: полностью автоматического удаления всех данных нет. Отзыв доступа не удаляет записи Broker, данные клиента или файлы Drive. Подробности — в <a href="../privacy/#retention">Privacy Policy</a>, порядок обращений — в <a href="../privacy/#rights">разделе о правах</a>.</p>
 </div>
 </section>
 </main>

@@ -65,6 +65,7 @@ test('new sitemap URLs, robots and explicit Tailwind sources are consistent', ()
     const sitemap = fs.readFileSync(path.join(siteRoot, 'sitemap.xml'), 'utf8');
     const robots = fs.readFileSync(path.join(siteRoot, 'robots.txt'), 'utf8');
     const css = fs.readFileSync(path.join(siteRoot, 'src/input.css'), 'utf8');
+    assert.equal([...sitemap.matchAll(/<loc>/g)].length, 5, 'sitemap must contain exactly five URLs');
     for (const slug of ['', 'crm-automation', ...brokerPages.map(page => page.slug)]) {
         const url = `https://exprofit.by/${slug ? slug + '/' : ''}`;
         assert.equal(sitemap.split(`<loc>${url}</loc>`).length - 1, 1, url);
@@ -134,12 +135,36 @@ test('public policies disclose Limited Use, metadata sharing, deletion limits an
     assert.match(privacy, /Отдельные разрешённые методы API также возвращают email/);
     assert.match(privacy, /не проксирует содержимое загружаемых файлов/);
     assert.match(readPage('oauth-broker'), /не является продуктом Google и не одобрен Google/);
-    for (const { slug } of brokerPages) {
+    const broker = readPage('oauth-broker');
+    assert.match(broker, /commit Privacy Notice: <code>d84409af413225c1941f58998e41dd0a7717bd12<\/code>/i);
+    assert.match(broker, /уведомление расположено перед формой подключения Google/);
+    for (const slug of ['oauth-broker', 'privacy']) {
         const html = readPage(slug);
-        assert.match(html, /Privacy Notice реализован в коде Broker/);
-        assert.match(html, /Развёртывание этой версии на production-сервере ожидается/);
+        assert.match(html, /Privacy Notice реализован в коде/);
+        assert.match(html, /[Ээ]та версия ещё не развёрнута на production/);
     }
+    assert.ok(privacy.includes('href="../oauth-broker/#connection"'));
     assert.match(readPage('terms'), /Редакция: <time datetime="2026-11-30">/);
+});
+
+test('retention and cross-border disclosures preserve the implementation limits', () => {
+    const privacy = readPage('privacy');
+    const retention = privacy.match(/<section[^>]+id="retention"[\s\S]*?<\/section>/)[0];
+    const crossBorder = privacy.match(/<section[^>]+id="cross-border"[\s\S]*?<\/section>/)[0];
+    for (const fact of [
+        'OAuth credentials хранятся до прекращения подключения или удаления оператором',
+        'истёкшие и завершённые временные OAuth-сессии',
+        'старше 30 дней', '10 000 записей',
+        'не распространяются на всю базу, бизнес-аудит, журналы инфраструктуры и резервные копии',
+        'Общий фиксированный срок хранения всех пользовательских данных не установлен',
+        'Полностью автоматического удаления всех пользовательских данных нет',
+        'запросы на удаление обрабатываются оператором вручную',
+        'Резервные копии могут содержать данные, существовавшие на момент создания копии'
+    ]) assert.ok(retention.includes(fact), `missing retention disclosure: ${fact}`);
+    assert.match(crossBorder, /Google OAuth и Google Drive.*за пределами Беларуси/);
+    assert.match(crossBorder, /Cloudflare использует глобальную инфраструктуру/);
+    assert.match(crossBorder, /хостинг сайта и инфраструктура Broker.*трансграничную обработку/);
+    assert.match(crossBorder, /Точная география обработки.*не подтверждена/);
 });
 
 test('public pages contain no recognized credential values, unapproved contacts or account identifiers', () => {
