@@ -5,6 +5,156 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../script.js'), 'utf8');
+const brokerPages = [
+    {
+        "slug": "oauth-broker",
+        "title": "ExProfit OAuth Broker — подключение Google Drive",
+        "description": "ExProfit OAuth Broker: подключение Google-аккаунта по приглашению, защищённое хранение OAuth credentials и выдача access tokens для автоматизации Google Drive."
+    },
+    {
+        "slug": "privacy",
+        "title": "Privacy Policy — ExProfit OAuth Broker · черновик",
+        "description": "Черновик политики конфиденциальности ExProfit OAuth Broker: данные Google, OAuth tokens, получатели данных, защита, хранение и запросы на удаление."
+    },
+    {
+        "slug": "terms",
+        "title": "Terms of Service — ExProfit OAuth Broker · черновик",
+        "description": "Черновик условий ExProfit OAuth Broker: подключение Google-аккаунта, разрешённое использование, защита приглашений и API credentials, отзыв доступа."
+    }
+];
+const siteRoot = path.join(__dirname, '..');
+
+function readPage(slug) {
+    return fs.readFileSync(path.join(siteRoot, slug, 'index.html'), 'utf8');
+}
+
+for (const page of brokerPages) {
+    test(`${page.slug} directory has canonical SEO and an explicit draft status`, () => {
+        const html = readPage(page.slug);
+        const url = `https://exprofit.by/${page.slug}/`;
+        assert.match(html, /^<!DOCTYPE html>/);
+        assert.match(html, /<html lang="ru">/);
+        assert.equal(html.match(/<title>([^<]+)<\/title>/)[1], page.title);
+        assert.equal(html.match(/name="description" content="([^"]+)"/)[1], page.description);
+        assert.equal(html.match(/rel="canonical" href="([^"]+)"/)[1], url);
+        assert.equal(html.match(/property="og:url" content="([^"]+)"/)[1], url);
+        assert.equal(html.match(/property="og:title" content="([^"]+)"/)[1], page.title);
+        assert.equal(html.match(/property="og:description" content="([^"]+)"/)[1], page.description);
+        assert.match(html, /name="robots" content="noindex, follow"/);
+        assert.match(html, /Черновик · draft/);
+        assert.match(html, /не готовы для Google OAuth Branding/);
+        assert.equal((html.match(/<h1\b/g) || []).length, 1);
+        assert.match(html, /class="skip" href="#main"/);
+        assert.match(html, /<main id="main">/);
+        assert.match(html, new RegExp(`href="../${page.slug}/" aria-current="page"`));
+        assert.match(html, /href="https:\/\/t\.me\/korobey"/);
+    });
+}
+
+test('Broker navigation links all three pages and legal retention sections', () => {
+    for (const { slug } of brokerPages) {
+        const html = readPage(slug);
+        for (const target of brokerPages) {
+            assert.ok(html.includes(`href="../${target.slug}/"`), `${slug}: missing ${target.slug} link`);
+        }
+    }
+    assert.ok(readPage('oauth-broker').includes('href="../privacy/#retention"'));
+    assert.ok(readPage('terms').includes('href="../privacy/#retention"'));
+});
+
+test('new sitemap URLs, robots and explicit Tailwind sources are consistent', () => {
+    const sitemap = fs.readFileSync(path.join(siteRoot, 'sitemap.xml'), 'utf8');
+    const robots = fs.readFileSync(path.join(siteRoot, 'robots.txt'), 'utf8');
+    const css = fs.readFileSync(path.join(siteRoot, 'src/input.css'), 'utf8');
+    for (const slug of ['', 'crm-automation', ...brokerPages.map(page => page.slug)]) {
+        const url = `https://exprofit.by/${slug ? slug + '/' : ''}`;
+        assert.equal(sitemap.split(`<loc>${url}</loc>`).length - 1, 1, url);
+    }
+    assert.match(robots, /Sitemap: https:\/\/exprofit\.by\/sitemap\.xml/);
+    assert.match(robots, /Allow: \//);
+    assert.doesNotMatch(robots, /Disallow:\s*\/(?:\s|$)/);
+    for (const { slug } of brokerPages) assert.ok(css.includes(`@source "../${slug}/index.html";`));
+});
+
+test('all new page links, fragments and resource paths resolve locally', () => {
+    for (const { slug } of brokerPages) {
+        const html = readPage(slug);
+        const pageURL = new URL(`https://exprofit.by/${slug}/`);
+        const stylesheet = html.match(/rel="stylesheet" href="([^"]+)"/)[1];
+        assert.equal(new URL(stylesheet, pageURL).pathname, '/exprofit.css');
+        const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+        assert.equal(ids.length, new Set(ids).size, `${slug}: duplicate id`);
+        for (const [, value] of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+            const url = new URL(value, pageURL);
+            if (url.protocol === 'data:') {
+                assert.ok(value.startsWith('data:image/svg+xml,'), 'only the inline brand favicon is allowed');
+                continue;
+            }
+            assert.equal(url.protocol, 'https:');
+            if (url.origin !== pageURL.origin) continue;
+            const file = path.join(siteRoot, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
+            assert.ok(fs.existsSync(file) && fs.statSync(file).isFile(), `${slug}: missing local target ${url.pathname}`);
+            if (url.hash) {
+                const target = fs.readFileSync(file, 'utf8');
+                assert.ok(target.includes(`id="${decodeURIComponent(url.hash.slice(1))}"`), `${slug}: missing fragment`);
+            }
+        }
+        for (const [, label] of html.matchAll(/aria-labelledby="([^"]+)"/g)) {
+            for (const id of label.split(/\s+/)) assert.ok(ids.includes(id), `${slug}: missing accessible label`);
+        }
+    }
+});
+
+test('OAuth information pages do not load scripts, trackers or remote resources', () => {
+    for (const { slug } of brokerPages) {
+        const html = readPage(slug);
+        assert.doesNotMatch(html, /<(?:script|iframe|object|embed|form|img)\b/i);
+        assert.doesNotMatch(html, /\bon\w+\s*=/i);
+        assert.doesNotMatch(html, /(?:mc\.yandex\.ru|script\.google(?:usercontent)?\.com|sendUTMToTelegram|<style\b|@import)/i);
+        assert.doesNotMatch(html, /rel="(?:preconnect|dns-prefetch|prefetch|prerender|modulepreload)"/i);
+        assert.match(html, /name="referrer" content="no-referrer"/);
+        for (const tag of html.matchAll(/<(?:link|source|video|audio)\b[^>]*>/gi)) {
+            if (tag[0].includes('rel="canonical"')) continue;
+            const href = tag[0].match(/(?:href|src)="([^"]+)"/)?.[1];
+            assert.ok(href && (href.startsWith('../exprofit.css?') || href.startsWith('data:image/svg+xml,')), 'unexpected resource');
+        }
+    }
+});
+
+test('public drafts disclose Limited Use, metadata sharing and deletion limits', () => {
+    const privacy = readPage('privacy');
+    assert.match(privacy, /Использование информации, полученной через Google Workspace API, соответствует Google API Services User Data Policy, включая требования Limited Use\./);
+    assert.match(privacy, /https:\/\/developers\.google\.com\/terms\/api-services-user-data-policy/);
+    for (const text of ['Google subject ID', 'refresh token', 'access token', 'Cloudflare Tunnel', 'Google Apps Script', 'Webvisor', 'clickmap', 'AI-моделей', 'автоматического интерфейса полного удаления нет']) {
+        assert.ok(privacy.includes(text), `missing disclosure: ${text}`);
+    }
+    assert.match(privacy, /Отдельные разрешённые методы API также возвращают email/);
+    assert.match(privacy, /не проксирует содержимое загружаемых файлов/);
+    assert.match(readPage('oauth-broker'), /не является продуктом Google и не одобрен Google/);
+    assert.match(readPage('terms'), /Дата вступления в силу не установлена/);
+});
+
+test('new public pages contain no recognized credential values, private contacts or account identifiers', () => {
+    // Heuristics supplement manual inspection; this is not a proof of absence of all PII.
+    const patterns = [
+        /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
+        /\b(?:ya29\.[A-Za-z0-9_-]+|1\/\/[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{30,}|(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]{20,})/,
+        /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
+        /\b[A-Fa-f0-9]{16}\.[A-Za-z0-9_-]{43}\b/,
+        /(?:client_secret|api_key|refresh_token|access_token)\s*["']?\s*[:=]\s*["'][^"']{12,}["']/i,
+        /\/(?:connect\/[A-Za-z0-9_-]{43}|api\/v1\/connections\/[a-f0-9]{32})\b/,
+        /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/,
+        /\b\d{18,24}\b/,
+        /(?:\/Users\/|[A-Z]:\\Users\\|oauth-api\.exprofit\.by|github\.com\/partizan-code\/oauth-broker)/,
+        /(?:href|src)="[^"]*[?&](?:code|state|token|api_key|client_secret)=/i
+    ];
+    for (const { slug } of brokerPages) {
+        const html = readPage(slug);
+        for (const pattern of patterns) assert.equal(pattern.test(html), false, `${slug}: possible secret or private data; inspect locally`);
+        const telegram = [...html.matchAll(/https:\/\/t\.me\/([^"\s<]+)/g)].map(match => match[1]);
+        assert.ok(telegram.every(name => name === 'korobey'), 'unexpected Telegram contact');
+    }
+});
 
 function link(href) {
     return {

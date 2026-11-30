@@ -20,12 +20,13 @@
 | --- | --- |
 | [index.html](index.html) | Разметка, тексты, ссылки, SEO-метаданные, встроенный SVG favicon и подключение Метрики. |
 | [crm-automation/index.html](crm-automation/index.html) | Посадочная CRM-услуги на шаблоне главной с отдельными SEO-метаданными и общими ресурсами. |
+| [oauth-broker/index.html](oauth-broker/index.html), [privacy/index.html](privacy/index.html), [terms/index.html](terms/index.html) | Черновики страницы ExProfit OAuth Broker, Privacy Policy и Terms of Service. Используют общий CSS без аналитики и JavaScript. |
 | [src/input.css](src/input.css) | Исходник Tailwind CSS, дизайн и адаптивные стили. |
 | [exprofit.css](exprofit.css) | Сгенерированный минимизированный CSS, подключённый в HTML. |
 | [script.js](script.js) | Фильтрация UTM, подготовка внутренних ссылок и отправка события CTA через Fetch API. |
 | [package.json](package.json), [package-lock.json](package-lock.json) | npm-команды и зависимости: Tailwind CSS и `@tailwindcss/cli` версии **4.1.17**. |
-| [tests/script.test.cjs](tests/script.test.cjs) | Тесты UTM и CTA с подменами DOM и `fetch`, проверка путей ресурсов и SEO посадочной на встроенном Node.js test runner. |
-| [robots.txt](robots.txt), [sitemap.xml](sitemap.xml) | Правила обхода и URL обеих страниц в sitemap. |
+| [tests/script.test.cjs](tests/script.test.cjs) | Тесты UTM/CTA с подменами DOM и `fetch`, SEO, ссылок, ресурсов и OAuth-страниц на встроенном Node.js test runner. |
+| [robots.txt](robots.txt), [sitemap.xml](sitemap.xml) | Правила обхода и URL пяти страниц в sitemap. |
 
 Браузер получает готовые файлы со статического хостинга. Контактные ссылки ведут в Telegram; Метрика и Google Apps Script являются внешними интеграциями. Исходного кода обработчика Google Apps Script в репозитории нет. Подробности: [аналитика и UTM](docs/ANALYTICS.md).
 
@@ -34,7 +35,7 @@
 | Решение | Назначение и обоснование |
 | --- | --- |
 | Воспроизводимая сборка | Точные версии Tailwind и lockfile задают зависимости для `npm ci`; явный список `@source` исключает документацию и тесты из поиска CSS-классов. |
-| Статическое размещение | Шесть готовых файлов позволяют разместить сайт без серверного runtime и установки npm-зависимостей на хостинге. |
+| Статическое размещение | Готовые HTML, CSS, JS и изображения позволяют разместить сайт без серверного runtime и установки npm-зависимостей на хостинге. |
 | Фильтрация UTM | Разрешены только пять параметров; посторонние query-поля не копируются в новые внутренние ссылки и URL аналитического события. |
 | Независимость CTA от аналитики | Обычные ссылки открывают Telegram без ожидания `fetch` и продолжают работать при отключённом JavaScript. |
 | Доступность | Нативная навигация, skip link, видимый фокус, отступы под шапку и reduced motion поддерживают клавиатурное использование. |
@@ -59,7 +60,7 @@ npm run build:css
 npm run watch:css
 ```
 
-Тексты, ссылки и метаданные находятся в `index.html` и `crm-automation/index.html`, поведение — в `script.js`, стили — в `src/input.css`. Сохраняйте согласованный дизайн; после изменения стилей или Tailwind-классов пересобирайте CSS. Новые файлы с классами нужно явно добавлять через `@source`: сейчас сканируются `index.html`, `crm-automation/index.html` и `script.js`. См. [Tailwind CLI](https://tailwindcss.com/docs/installation/tailwind-cli) и [поиск классов](https://tailwindcss.com/docs/detecting-classes-in-source-files).
+Тексты, ссылки и метаданные находятся в HTML, поведение главной и CRM — в `script.js`, стили — в `src/input.css`. Сохраняйте согласованный дизайн; после изменения стилей или Tailwind-классов пересобирайте CSS. Новые файлы с классами нужно явно добавлять через `@source`: сейчас сканируются все пять HTML и `script.js`. См. [Tailwind CLI](https://tailwindcss.com/docs/installation/tailwind-cli) и [поиск классов](https://tailwindcss.com/docs/detecting-classes-in-source-files).
 
 ## Локальный просмотр
 
@@ -85,7 +86,7 @@ py -3 -m http.server 8000 --bind 127.0.0.1
 
 ## Проверки
 
-`npm test` запускает десять изолированных тестов UTM, аналитического события, путей ресурсов и SEO посадочной; `node --check script.js` проверяет синтаксис. Команды включены в [подготовку и сборку](#подготовка-и-сборка). Браузерные сценарии не входят в `npm test`.
+`npm test` запускает изолированные тесты UTM, аналитического события, путей ресурсов и SEO, а также новых OAuth-страниц, взаимных ссылок, sitemap, отсутствия скриптов и признаков секретов; `node --check script.js` проверяет синтаксис. Эвристики секретов дополняют ручной просмотр и не доказывают отсутствие любых персональных данных. Команды включены в [подготовку и сборку](#подготовка-и-сборка). Браузерные сценарии не входят в `npm test`.
 
 [Методика тестирования](docs/TESTING.md) описывает покрытие, безопасную проверку адаптивности, доступности и CTA, а также границы подтверждённых результатов. Локальные тесты не подтверждают доставку production-аналитики.
 
@@ -93,7 +94,7 @@ py -3 -m http.server 8000 --bind 127.0.0.1
 
 Статический сайт реализован; ручное развёртывание и откат описаны в [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Публикация требует отдельного разрешения владельца. В репозитории нет настроенного GitHub Actions workflow, автоматического deploy или автоматического версионирования ресурсов.
 
-Canonical и `og:url` соответствуют адресам `https://exprofit.by/` и `https://exprofit.by/crm-automation/`; sitemap содержит обе страницы, `robots.txt` указывает на него. Обе страницы не содержат `noindex`. Отдельное Open Graph изображение и JSON-LD не добавлены. Состояние хостинга, индексация и работа внешних интеграций не подтверждаются локальными проверками.
+Canonical и `og:url` соответствуют публичным адресам пяти страниц; sitemap содержит их все, `robots.txt` указывает на него. Главная и CRM не содержат `noindex`. Новые `/oauth-broker/`, `/privacy/` и `/terms/` имеют видимый статус draft и временный `noindex, follow`: юридические сведения, контактный email, сроки хранения и удаление требуют подтверждения владельцем. Terms ещё не вступили в силу. Комплект не готов к публикации и Google OAuth Branding; условия выпуска описаны в [DEPLOYMENT.md](docs/DEPLOYMENT.md#состав-публичной-поставки). Состояние хостинга, индексация и работа внешних интеграций локально не подтверждаются.
 
 ## Документация
 

@@ -2,6 +2,9 @@
 
 @source "../index.html";
 @source "../crm-automation/index.html";
+@source "../oauth-broker/index.html";
+@source "../privacy/index.html";
+@source "../terms/index.html";
 @source "../script.js";
 
 /* Approved prototype styles. Explicit link and list defaults retain its

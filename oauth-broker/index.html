@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ExProfit OAuth Broker: подключение Google-аккаунта по приглашению, защищённое хранение OAuth credentials и выдача access tokens для автоматизации Google Drive.">
+<meta name="robots" content="noindex, follow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="ExProfit OAuth Broker — подключение Google Drive">
+<meta property="og:description" content="ExProfit OAuth Broker: подключение Google-аккаунта по приглашению, защищённое хранение OAuth credentials и выдача access tokens для автоматизации Google Drive.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://exprofit.by/oauth-broker/">
+<meta property="og:site_name" content="ExProfit">
+<meta property="og:locale" content="ru_RU">
+<link rel="canonical" href="https://exprofit.by/oauth-broker/">
+<title>ExProfit OAuth Broker — подключение Google Drive</title>
+<link rel="stylesheet" href="../exprofit.css?v=20261126-about-center-align-v2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23245cce'/%3E%3Cpath d='M9 8h14v4H13v3h9v4h-9v5H9z' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<header>
+<div class="wrap header-inner">
+<a class="brand" href="../" aria-label="На главную ExProfit"><span class="brand-mark" aria-hidden="true">/</span>ExProfit</a>
+<nav aria-label="Навигация приложения">
+<a href="../oauth-broker/" aria-current="page">Приложение</a>
+<a href="../privacy/">Privacy</a>
+<a href="../terms/">Terms</a>
+</nav>
+</div>
+</header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="hero-title">
+<p class="eyebrow">ExProfit · Google OAuth</p>
+<h1 id="hero-title">ExProfit OAuth Broker</h1>
+<div class="hero-bottom">
+<p class="hero-copy">Одно подключение Google-аккаунта для согласованной автоматизации Google Drive.</p>
+<p class="status"><strong>Черновик · draft.</strong> Материалы подготовлены для согласования владельцем. Юридические сведения, контактный email, сроки хранения и процедура удаления пока не подтверждены. До утверждения эти страницы не готовы для Google OAuth Branding.</p>
+</div>
+</section>
+<section class="section" id="purpose" aria-labelledby="purpose-title">
+<div class="wrap">
+<div class="section-heading"><h2 id="purpose-title">Зачем нужен Broker</h2></div>
+<p>ExProfit OAuth Broker — самостоятельный сервис, который связывает Google-аккаунт заказчика с разрешёнными прикладными приложениями. Он позволяет выполнять согласованные операции без передачи пароля Google и без повторного входа при каждом запуске автоматизации.</p>
+<p class="project-copy">Заказчик однократно проходит авторизацию в Google по приглашению оператора. Broker сохраняет OAuth credentials, а прикладной сервис запрашивает краткосрочный Google access token для конкретного подключения. При необходимости Broker обновляет access token через refresh token. Если Google отозвал доступ или срок разрешения истёк, потребуется повторное подключение.</p>
+<p class="project-copy">Первый реализованный прикладной сценарий — создание папки и загрузка небольших файлов на Google Drive. В демонстрационном клиенте поддерживаются файлы до 5 000 000 байт. Запуск по расписанию организуется в прикладном приложении: Broker сам не является планировщиком загрузок.</p>
+<p class="status">ExProfit OAuth Broker не является продуктом Google и не одобрен Google.</p>
+</div>
+</section>
+<section class="section" id="permissions" aria-labelledby="permissions-title">
+<div class="wrap">
+<div class="section-heading"><h2 id="permissions-title">Какие разрешения нужны</h2></div>
+<div class="services">
+<article class="service"><h3>Идентификация аккаунта</h3><p><code>openid</code> позволяет проверить Google subject ID — постоянный идентификатор аккаунта. Разрешение <code>email</code> позволяет получить подтверждённый email и сравнить его с адресом в приглашении. Пароль Google вводится только на стороне Google.</p></article>
+<article class="service"><h3>Работа с отдельными файлами</h3><p><code>drive.file</code> позволяет создавать файлы и работать с файлами, созданными приложением или предоставленными ему пользователем. Это не полный доступ ко всему Google Drive и не автоматический доступ ко всем существующим папкам.</p></article>
+</div>
+<p class="stack">Полный адрес разрешения: https://www.googleapis.com/auth/drive.file</p>
+<p class="project-copy">Демонстрационный клиент создаёт собственную папку через приложение. Выбор существующих файлов через Google Picker в нём не реализован. Фактические разрешения показаны в приглашении и на экране согласия Google; расширение сценария требует отдельного согласования.</p>
+<p class="project-copy">Разрешение <code>drive.file</code> технически допускает действия шире демонстрационной загрузки. Прикладное приложение использует токен только для согласованной задачи. Ограничение API key в Broker определяет, какому приложению выдать токен; оно не сужает права уже выданного Google-токена. При общем OAuth-приложении Google может объединять ранее предоставленные ему разрешения.</p>
+<a class="project-link" href="https://developers.google.com/workspace/drive/api/guides/api-specific-auth" rel="noreferrer">Официальное описание разрешений Google Drive</a>
+</div>
+</section>
+<section class="section" id="connection" aria-labelledby="connection-title">
+<div class="wrap">
+<div class="section-heading"><h2 id="connection-title">Как проходит подключение</h2></div>
+<ol class="steps">
+<li><h3>Согласование</h3><p>Оператор и заказчик определяют задачу, нужный Google-аккаунт, разрешения и прикладное приложение.</p></li>
+<li><h3>Приглашение</h3><p>Оператор создаёт ограниченную по сроку одноразовую ссылку, привязанную к проекту и ожидаемому email. Ссылку нельзя передавать посторонним.</p></li>
+<li><h3>Согласие в Google</h3><p>Заказчик открывает приглашение, проверяет назначение и разрешения, затем входит в нужный Google-аккаунт и подтверждает доступ. Broker проверяет совпадение аккаунта с приглашением.</p></li>
+<li><h3>Работа приложения</h3><p>Разрешённое приложение получает access token по защищённому API. Обновление токена выполняет Broker; refresh token и OAuth client secret приложению не выдаются.</p></li>
+</ol>
+</div>
+</section>
+<section class="section" id="data" aria-labelledby="data-title">
+<div class="wrap">
+<div class="section-heading"><h2 id="data-title">Как защищаются данные</h2></div>
+<p>OAuth credentials и access/refresh tokens хранятся на инфраструктуре оператора в зашифрованном виде. Метаданные подключения, включая email, хранятся отдельно от зашифрованных токенов и защищаются контролем доступа. Внешний API использует HTTPS, Cloudflare Access и собственный API key с явными правами на подключения.</p>
+<p class="project-copy">В проверенном демонстрационном сценарии клиент получает access token через Broker и напрямую отправляет содержимое файла в Google Drive API. Broker не проксирует содержимое файлов через собственный API. Обработка файлов самим прикладным приложением должна быть описана для конкретной интеграции.</p>
+<div class="actions project-copy">
+<a class="button" href="../privacy/">Privacy Policy · черновик</a>
+<a class="button" href="../terms/">Terms of Service · черновик</a>
+</div>
+</div>
+</section>
+<section class="section" id="contact" aria-labelledby="contact-title">
+<div class="wrap">
+<div class="section-heading"><h2 id="contact-title">Контакт и прекращение доступа</h2></div>
+<p>По вопросам подключения, безопасности и удаления данных используйте существующий контакт ExProfit: <a href="https://t.me/korobey" rel="noreferrer">Telegram · @korobey</a>. Юридические сведения об операторе и контактный email ещё требуют подтверждения.</p>
+<p class="project-copy">Вы можете прекратить использование интеграции, попросить оператора отключить подключение и самостоятельно отозвать разрешения в <a href="https://myaccount.google.com/connections" rel="noreferrer">настройках связей Google-аккаунта</a>. Отзыв разрешений не удаляет автоматически записи Broker или созданные файлы Google Drive. Подробности — в <a href="../privacy/#retention">разделе о хранении и удалении</a>.</p>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap footer-inner">
+<p>ExProfit OAuth Broker · черновик</p>
+<a href="../oauth-broker/">Приложение</a>
+<a href="../privacy/">Privacy Policy</a>
+<a href="../terms/">Terms of Service</a>
+</div>
+</footer>
+</body>
+</html>
