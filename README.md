@@ -20,7 +20,7 @@
 | --- | --- |
 | [index.html](index.html) | Разметка, тексты, ссылки, SEO-метаданные, встроенный SVG favicon и подключение Метрики. |
 | [crm-automation/index.html](crm-automation/index.html) | Посадочная CRM-услуги на шаблоне главной с отдельными SEO-метаданными и общими ресурсами. |
-| [oauth-broker/index.html](oauth-broker/index.html), [privacy/index.html](privacy/index.html), [terms/index.html](terms/index.html) | Черновики страницы ExProfit OAuth Broker, Privacy Policy и Terms of Service. Используют общий CSS без аналитики и JavaScript. |
+| [oauth-broker/index.html](oauth-broker/index.html), [privacy/index.html](privacy/index.html), [terms/index.html](terms/index.html) | Страница ExProfit OAuth Broker, Privacy Policy и Terms of Service. Используют общий CSS без аналитики и JavaScript. |
 | [src/input.css](src/input.css) | Исходник Tailwind CSS, дизайн и адаптивные стили. |
 | [exprofit.css](exprofit.css) | Сгенерированный минимизированный CSS, подключённый в HTML. |
 | [script.js](script.js) | Фильтрация UTM, подготовка внутренних ссылок и отправка события CTA через Fetch API. |
@@ -94,7 +94,7 @@ py -3 -m http.server 8000 --bind 127.0.0.1
 
 Статический сайт реализован; ручное развёртывание и откат описаны в [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Публикация требует отдельного разрешения владельца. В репозитории нет настроенного GitHub Actions workflow, автоматического deploy или автоматического версионирования ресурсов.
 
-Canonical и `og:url` соответствуют публичным адресам пяти страниц; sitemap содержит их все, `robots.txt` указывает на него. Главная и CRM не содержат `noindex`. Новые `/oauth-broker/`, `/privacy/` и `/terms/` имеют видимый статус draft и временный `noindex, follow`: юридические сведения, контактный email, сроки хранения и удаление требуют подтверждения владельцем. Terms ещё не вступили в силу. Комплект не готов к публикации и Google OAuth Branding; условия выпуска описаны в [DEPLOYMENT.md](docs/DEPLOYMENT.md#состав-публичной-поставки). Состояние хостинга, индексация и работа внешних интеграций локально не подтверждаются.
+Canonical и `og:url` соответствуют публичным адресам пяти страниц; sitemap содержит их все, `robots.txt` указывает на него. На `/oauth-broker/`, `/privacy/` и `/terms/` удалены draft-пометки и временный `noindex`, указан контакт andreykorobey@gmail.com. Privacy Notice реализован в коде Broker; его production-развёртывание ожидается. Это локальная подготовка страниц для Google OAuth Production, без публикации и подтверждения Google. Состав комплекта и порядок выпуска описаны в [DEPLOYMENT.md](docs/DEPLOYMENT.md#состав-публичной-поставки). Состояние хостинга, индексация и работа внешних интеграций локально не подтверждаются.
 
 ## Документация
 

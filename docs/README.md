@@ -10,7 +10,7 @@
 | [RECOMMENDATIONS.md](RECOMMENDATIONS.md) | Предложения по CI, версионированию ресурсов и SEO; не реализованная функциональность. |
 | [CONTENT.md](CONTENT.md) | Согласованные публичные тексты сайта и расширенные описания проектов. |
 
-Черновики страницы ExProfit OAuth Broker, Privacy Policy и Terms of Service находятся в соответствующих каталогах сайта: [приложение](../oauth-broker/index.html), [Privacy](../privacy/index.html), [Terms](../terms/index.html). Они не являются согласованной частью `CONTENT.md`; готовность к выпуску и состав комплекта описаны в [DEPLOYMENT.md](DEPLOYMENT.md#состав-публичной-поставки). На новых страницах нет аналитики и JavaScript; политика ограничена Broker и этими информационными страницами.
+Страница ExProfit OAuth Broker, Privacy Policy и Terms of Service находятся в соответствующих каталогах сайта: [приложение](../oauth-broker/index.html), [Privacy](../privacy/index.html), [Terms](../terms/index.html). Их тексты поддерживаются непосредственно в HTML; состав комплекта и порядок выпуска описаны в [DEPLOYMENT.md](DEPLOYMENT.md#состав-публичной-поставки). На новых страницах нет аналитики и JavaScript; политика ограничена Broker и этими информационными страницами.
 
 ## Правила хранения
 

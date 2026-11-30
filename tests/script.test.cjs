@@ -13,13 +13,13 @@ const brokerPages = [
     },
     {
         "slug": "privacy",
-        "title": "Privacy Policy — ExProfit OAuth Broker · черновик",
-        "description": "Черновик политики конфиденциальности ExProfit OAuth Broker: данные Google, OAuth tokens, получатели данных, защита, хранение и запросы на удаление."
+        "title": "Privacy Policy — ExProfit OAuth Broker",
+        "description": "Политика конфиденциальности ExProfit OAuth Broker: данные Google, OAuth tokens, получатели данных, защита, хранение и запросы на удаление."
     },
     {
         "slug": "terms",
-        "title": "Terms of Service — ExProfit OAuth Broker · черновик",
-        "description": "Черновик условий ExProfit OAuth Broker: подключение Google-аккаунта, разрешённое использование, защита приглашений и API credentials, отзыв доступа."
+        "title": "Terms of Service — ExProfit OAuth Broker",
+        "description": "Условия ExProfit OAuth Broker: подключение Google-аккаунта, разрешённое использование, защита приглашений и API credentials, отзыв доступа."
     }
 ];
 const siteRoot = path.join(__dirname, '..');
@@ -29,7 +29,7 @@ function readPage(slug) {
 }
 
 for (const page of brokerPages) {
-    test(`${page.slug} directory has canonical SEO and an explicit draft status`, () => {
+    test(`${page.slug} directory has public canonical SEO and the approved email contact`, () => {
         const html = readPage(page.slug);
         const url = `https://exprofit.by/${page.slug}/`;
         assert.match(html, /^<!DOCTYPE html>/);
@@ -40,9 +40,8 @@ for (const page of brokerPages) {
         assert.equal(html.match(/property="og:url" content="([^"]+)"/)[1], url);
         assert.equal(html.match(/property="og:title" content="([^"]+)"/)[1], page.title);
         assert.equal(html.match(/property="og:description" content="([^"]+)"/)[1], page.description);
-        assert.match(html, /name="robots" content="noindex, follow"/);
-        assert.match(html, /Черновик · draft/);
-        assert.match(html, /не готовы для Google OAuth Branding/);
+        assert.doesNotMatch(html, /noindex|draft|черновик/i);
+        assert.match(html, /href="mailto:andreykorobey@gmail\.com">andreykorobey@gmail\.com<\/a>/);
         assert.equal((html.match(/<h1\b/g) || []).length, 1);
         assert.match(html, /class="skip" href="#main"/);
         assert.match(html, /<main id="main">/);
@@ -90,6 +89,10 @@ test('all new page links, fragments and resource paths resolve locally', () => {
                 assert.ok(value.startsWith('data:image/svg+xml,'), 'only the inline brand favicon is allowed');
                 continue;
             }
+            if (url.protocol === 'mailto:') {
+                assert.equal(url.href, 'mailto:andreykorobey@gmail.com');
+                continue;
+            }
             assert.equal(url.protocol, 'https:');
             if (url.origin !== pageURL.origin) continue;
             const file = path.join(siteRoot, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
@@ -121,7 +124,7 @@ test('OAuth information pages do not load scripts, trackers or remote resources'
     }
 });
 
-test('public drafts disclose Limited Use, metadata sharing and deletion limits', () => {
+test('public policies disclose Limited Use, metadata sharing, deletion limits and pending Notice deployment', () => {
     const privacy = readPage('privacy');
     assert.match(privacy, /Использование информации, полученной через Google Workspace API, соответствует Google API Services User Data Policy, включая требования Limited Use\./);
     assert.match(privacy, /https:\/\/developers\.google\.com\/terms\/api-services-user-data-policy/);
@@ -131,10 +134,15 @@ test('public drafts disclose Limited Use, metadata sharing and deletion limits',
     assert.match(privacy, /Отдельные разрешённые методы API также возвращают email/);
     assert.match(privacy, /не проксирует содержимое загружаемых файлов/);
     assert.match(readPage('oauth-broker'), /не является продуктом Google и не одобрен Google/);
-    assert.match(readPage('terms'), /Дата вступления в силу не установлена/);
+    for (const { slug } of brokerPages) {
+        const html = readPage(slug);
+        assert.match(html, /Privacy Notice реализован в коде Broker/);
+        assert.match(html, /Развёртывание этой версии на production-сервере ожидается/);
+    }
+    assert.match(readPage('terms'), /Редакция: <time datetime="2026-11-30">/);
 });
 
-test('new public pages contain no recognized credential values, private contacts or account identifiers', () => {
+test('public pages contain no recognized credential values, unapproved contacts or account identifiers', () => {
     // Heuristics supplement manual inspection; this is not a proof of absence of all PII.
     const patterns = [
         /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
@@ -143,7 +151,6 @@ test('new public pages contain no recognized credential values, private contacts
         /\b[A-Fa-f0-9]{16}\.[A-Za-z0-9_-]{43}\b/,
         /(?:client_secret|api_key|refresh_token|access_token)\s*["']?\s*[:=]\s*["'][^"']{12,}["']/i,
         /\/(?:connect\/[A-Za-z0-9_-]{43}|api\/v1\/connections\/[a-f0-9]{32})\b/,
-        /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/,
         /\b\d{18,24}\b/,
         /(?:\/Users\/|[A-Z]:\\Users\\|oauth-api\.exprofit\.by|github\.com\/partizan-code\/oauth-broker)/,
         /(?:href|src)="[^"]*[?&](?:code|state|token|api_key|client_secret)=/i
@@ -151,6 +158,8 @@ test('new public pages contain no recognized credential values, private contacts
     for (const { slug } of brokerPages) {
         const html = readPage(slug);
         for (const pattern of patterns) assert.equal(pattern.test(html), false, `${slug}: possible secret or private data; inspect locally`);
+        const emails = [...html.matchAll(/\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g)].map(match => match[0]);
+        assert.ok(emails.length > 0 && emails.every(email => email === 'andreykorobey@gmail.com'), 'unexpected email contact');
         const telegram = [...html.matchAll(/https:\/\/t\.me\/([^"\s<]+)/g)].map(match => match[1]);
         assert.ok(telegram.every(name => name === 'korobey'), 'unexpected Telegram contact');
     }

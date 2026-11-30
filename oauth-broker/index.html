@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="ExProfit OAuth Broker: подключение Google-аккаунта по приглашению, защищённое хранение OAuth credentials и выдача access tokens для автоматизации Google Drive.">
-<meta name="robots" content="noindex, follow">
 <meta name="referrer" content="no-referrer">
 <meta property="og:title" content="ExProfit OAuth Broker — подключение Google Drive">
 <meta property="og:description" content="ExProfit OAuth Broker: подключение Google-аккаунта по приглашению, защищённое хранение OAuth credentials и выдача access tokens для автоматизации Google Drive.">
@@ -35,7 +34,7 @@
 <h1 id="hero-title">ExProfit OAuth Broker</h1>
 <div class="hero-bottom">
 <p class="hero-copy">Одно подключение Google-аккаунта для согласованной автоматизации Google Drive.</p>
-<p class="status"><strong>Черновик · draft.</strong> Оператор — Андрей Коробейников, физическое лицо, Республика Беларусь. Полная идентификация, контактный email, сроки, порядок реализации прав и основания трансграничной передачи требуют уточнения. Соответствие законодательству не подтверждено. До утверждения эти страницы не готовы для Google OAuth Branding.</p>
+<p class="status">Оператор — Андрей Коробейников, физическое лицо, Республика Беларусь. Контакт: <a href="mailto:andreykorobey@gmail.com">andreykorobey@gmail.com</a>.</p>
 </div>
 </section>
 <section class="section" id="purpose" aria-labelledby="purpose-title">
@@ -69,7 +68,7 @@
 <li><h3>Согласие в Google</h3><p>Заказчик открывает приглашение, проверяет назначение и разрешения, затем входит в нужный Google-аккаунт и подтверждает доступ. Broker проверяет совпадение аккаунта с приглашением.</p></li>
 <li><h3>Работа приложения</h3><p>Разрешённое приложение получает access token по защищённому API. Обновление токена выполняет Broker; refresh token и OAuth client secret приложению не выдаются.</p></li>
 </ol>
-<p class="project-copy">Перед началом Google OAuth требуется отдельное уведомление об обработке данных оператором; его внедрение в Broker ещё предстоит. Оно должно раскрывать оператора, цели, данные и срок обработки, получателей, трансграничную передачу, права и последствия отказа. При необходимости согласие оператору оформляется на установленном правовом основании отдельно от разрешения Google OAuth. До устранения вопросов из <a href="../privacy/#legal-basis">Privacy Policy</a> данный черновик не подтверждает юридическую готовность подключения.</p>
+<p class="project-copy">Privacy Notice реализован в коде Broker и размещён перед формой приглашения для подключения Google-аккаунта. Развёртывание этой версии на production-сервере ожидается. Уведомление описывает данные Google, разрешения, хранение credentials, доступ приложений и отзыв разрешений; содержит ссылки на страницу приложения и <a href="../privacy/">Privacy Policy</a>.</p>
 </div>
 </section>
 <section class="section" id="data" aria-labelledby="data-title">
@@ -78,23 +77,23 @@
 <p>OAuth credentials и access/refresh tokens хранятся на инфраструктуре оператора в зашифрованном виде. Метаданные подключения, включая email, хранятся отдельно от зашифрованных токенов и защищаются контролем доступа. Внешний API использует HTTPS, Cloudflare Access и собственный API key с явными правами на подключения.</p>
 <p class="project-copy">В проверенном демонстрационном сценарии клиент получает access token через Broker и напрямую отправляет содержимое файла в Google Drive API. Broker не проксирует содержимое файлов через собственный API. Обработка файлов самим прикладным приложением должна быть описана для конкретной интеграции.</p>
 <div class="actions project-copy">
-<a class="button" href="../privacy/">Privacy Policy · черновик</a>
-<a class="button" href="../terms/">Terms of Service · черновик</a>
+<a class="button" href="../privacy/">Privacy Policy</a>
+<a class="button" href="../terms/">Terms of Service</a>
 </div>
 </div>
 </section>
 <section class="section" id="contact" aria-labelledby="contact-title">
 <div class="wrap">
 <div class="section-heading"><h2 id="contact-title">Контакт и прекращение доступа</h2></div>
-<p>Оператор ExProfit OAuth Broker — Андрей Коробейников, физическое лицо, Республика Беларусь. По вопросам подключения, безопасности и организации обращений используйте <a href="https://t.me/korobey" rel="noreferrer">Telegram · @korobey</a>. Полное ФИО с отчеством, если оно имеется, адрес места жительства или пребывания и контактный email не предоставлены. Домашний адрес без отдельного согласования не публикуется.</p>
-<p class="project-copy">Права по Закону Республики Беларусь № 99-З и порядок заявлений описаны в <a href="../privacy/#rights">Privacy Policy</a>. Для Google, Cloudflare, хостинга сайта и инфраструктуры Broker география и основания трансграничной передачи ещё требуют подтверждения; подробнее — в <a href="../privacy/#cross-border">разделе о трансграничной передаче</a>.</p>
+<p>Оператор ExProfit OAuth Broker — Андрей Коробейников, физическое лицо, Республика Беларусь. По вопросам подключения, безопасности и удаления данных пишите на <a href="mailto:andreykorobey@gmail.com">andreykorobey@gmail.com</a> или в <a href="https://t.me/korobey" rel="noreferrer">Telegram · @korobey</a>.</p>
+<p class="project-copy">Порядок обращений описан в <a href="../privacy/#rights">Privacy Policy</a>, сведения о получателях и обработке за пределами Республики Беларусь — в <a href="../privacy/#cross-border">разделе о трансграничной передаче</a>.</p>
 <p class="project-copy">Вы можете прекратить использование интеграции, попросить оператора отключить подключение и самостоятельно отозвать разрешения в <a href="https://myaccount.google.com/connections" rel="noreferrer">настройках связей Google-аккаунта</a>. Отзыв разрешений не удаляет автоматически записи Broker или созданные файлы Google Drive. Подробности — в <a href="../privacy/#retention">разделе о хранении и удалении</a>.</p>
 </div>
 </section>
 </main>
 <footer>
 <div class="wrap footer-inner">
-<p>ExProfit OAuth Broker · черновик</p>
+<p>ExProfit OAuth Broker</p>
 <a href="../oauth-broker/">Приложение</a>
 <a href="../privacy/">Privacy Policy</a>
 <a href="../terms/">Terms of Service</a>
